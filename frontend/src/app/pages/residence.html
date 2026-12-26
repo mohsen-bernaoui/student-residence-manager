@@ -1,0 +1,113 @@
+<p><a routerLink="/">← All residences</a></p>
+@if (resource.isLoading() && !detail()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading the residence" />
+}
+@if (resource.error(); as error) {
+  <app-load-error title="Could not load this residence" [error]="error" (retry)="resource.reload()" />
+}
+@if (detail(); as detail) {
+  <div class="bar">
+    <h1 tabindex="-1">{{ detail.residence.name }}</h1>
+    @if (auth.isAdmin()) {
+      <span class="end">
+        <button matButton="outlined" type="button" (click)="editResidence(detail)">Edit</button>
+        <button matButton type="button" (click)="removeResidence(detail.residence.name)">
+          Delete
+        </button>
+        <button matButton="filled" type="button" (click)="addBlock()">Add block</button>
+      </span>
+    }
+  </div>
+  <p class="muted">
+    {{ detail.residence.university ?? 'No university yet' }}
+    @if (detail.residence.city) {
+      · {{ detail.residence.city }}
+    }
+    · {{ detail.residence.freeBeds }} of {{ detail.residence.beds }} beds free for
+    {{ detail.academicYear }}
+  </p>
+
+  @if (send.problem()) {
+    <p class="problem-text" role="alert">{{ send.problem() }}</p>
+  }
+  @if (editing(); as open) {
+    <section class="card panel" [attr.aria-label]="open.title">
+      <h2>{{ open.title }}</h2>
+      <app-edit-form
+        [fields]="open.fields"
+        [value]="open.value"
+        [busy]="send.busy()"
+        (save)="save(open, $event)"
+        (dismiss)="editing.set(null)"
+      />
+    </section>
+  }
+  @if (choosing(); as room) {
+    <section class="card panel" aria-label="Confirm your choice">
+      <h2>Reserve room {{ room.number }}?</h2>
+      <p>
+        {{ typeName[room.type] }} room, academic year {{ detail.academicYear }}. Staff approve each
+        request.
+      </p>
+      <div class="bar">
+        <button matButton="filled" type="button" [disabled]="send.busy()" (click)="reserve(room)">
+          Reserve my bed
+        </button>
+        <button matButton type="button" (click)="choosing.set(null)">Go back</button>
+      </div>
+    </section>
+  }
+
+  @for (block of detail.blocks; track block.id) {
+    <section class="block" [attr.aria-labelledby]="'block-' + block.id">
+      <div class="bar">
+        <h2 [id]="'block-' + block.id">{{ block.name }}</h2>
+        @if (auth.isAdmin()) {
+          <span class="muted">{{ block.beds }} of {{ block.capacity }} beds installed</span>
+          <span class="end">
+            <button matButton type="button" (click)="editBlock(block)">
+              Edit <span class="visually-hidden">{{ block.name }}</span>
+            </button>
+            <button matButton type="button" (click)="remove('/api/blocks/' + block.id, block.name)">
+              Delete <span class="visually-hidden">{{ block.name }}</span>
+            </button>
+            <button matButton="outlined" type="button" (click)="addRoom(block)">
+              Add room <span class="visually-hidden">to {{ block.name }}</span>
+            </button>
+          </span>
+        }
+      </div>
+      <ul class="rooms">
+        @for (room of block.rooms; track room.id) {
+          <li class="card room" [class.full]="room.free === 0">
+            <h3>Room {{ room.number }}</h3>
+            <p class="muted">{{ typeName[room.type] }}</p>
+            <app-beds [beds]="room.beds" [free]="room.free" />
+            @if (auth.isAdmin()) {
+              <div class="actions">
+                <button matButton type="button" (click)="editRoom(room)">
+                  Edit <span class="visually-hidden">room {{ room.number }}</span>
+                </button>
+                <button
+                  matButton
+                  type="button"
+                  (click)="remove('/api/rooms/' + room.id, 'room ' + room.number)"
+                >
+                  Delete <span class="visually-hidden">room {{ room.number }}</span>
+                </button>
+              </div>
+            } @else if (room.free > 0) {
+              <button matButton="outlined" type="button" (click)="choose(room)">
+                Reserve <span class="visually-hidden">room {{ room.number }}</span>
+              </button>
+            }
+          </li>
+        } @empty {
+          <li class="muted">No rooms yet.</li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p>No blocks yet.</p>
+  }
+}

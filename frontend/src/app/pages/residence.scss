@@ -1,0 +1,41 @@
+.bar h1,
+.bar h2 {
+  margin: 0;
+}
+.panel {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  margin-bottom: 16px;
+  border-color: var(--mat-sys-primary);
+}
+.panel .bar {
+  margin: 0;
+}
+.block {
+  margin-top: 28px;
+}
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.room {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.room h3,
+.room p {
+  margin: 0;
+}
+.room.full {
+  background: var(--mat-sys-surface-container);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+}
