@@ -1,0 +1,32 @@
+server:
+  port: 8080
+  forward-headers-strategy: native
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3308/residence}
+    username: ${DB_USER:residence}
+    password: ${DB_PASSWORD:residence}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+residence:
+  jwt:
+    # At least 32 characters. Left empty, a random key is made at start and sign-ins end with the process.
+    secret: ${JWT_SECRET:}
+    ttl: 4h
+  # Creates this administrator at start when both are set.
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
