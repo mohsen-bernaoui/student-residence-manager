@@ -70,6 +70,7 @@ export class App {
   protected readonly adminLinks = [
     { path: '/reservations', label: 'Reservations' },
     { path: '/universities', label: 'Universities' },
+    { path: '/repairs', label: 'Repairs' },
     { path: '/cleaning', label: 'Cleaning' },
   ];
 

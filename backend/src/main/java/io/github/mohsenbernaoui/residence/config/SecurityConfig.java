@@ -46,9 +46,9 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/residences", "/api/residences/*").permitAll()
-                        .requestMatchers("/api/me", "/api/reservations/mine").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/reservations", "/api/reservations/*/cancel")
-                                .authenticated()
+                        .requestMatchers("/api/me", "/api/reservations/mine", "/api/repairs/mine").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/reservations", "/api/reservations/*/cancel",
+                                "/api/repairs").authenticated()
                         .anyRequest().hasRole("ADMIN"))
                 .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 .build();

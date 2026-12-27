@@ -47,6 +47,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/cleaning').then((m) => m.Cleaning),
   },
   {
+    path: 'repairs',
+    title: 'Repairs · Dorma',
+    canActivate: [adminOnly],
+    loadComponent: () => import('./pages/repairs').then((m) => m.Repairs),
+  },
+  {
     path: '**',
     title: 'Not found · Dorma',
     loadComponent: () => import('./pages/not-found').then((m) => m.NotFound),

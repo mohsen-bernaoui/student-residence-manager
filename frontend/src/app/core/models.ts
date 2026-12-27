@@ -80,6 +80,37 @@ export interface Reservation {
   createdAt: string;
 }
 
+export type RepairCategory = 'HEATING' | 'PLUMBING' | 'ELECTRICITY' | 'FURNITURE' | 'OTHER';
+
+export const REPAIR_CATEGORY: Record<RepairCategory, string> = {
+  HEATING: 'Heating',
+  PLUMBING: 'Plumbing',
+  ELECTRICITY: 'Electricity',
+  FURNITURE: 'Furniture',
+  OTHER: 'Something else',
+};
+
+export type RepairStatus = 'OPEN' | 'IN_PROGRESS' | 'DONE';
+
+export const REPAIR_STATUS: Record<RepairStatus, string> = {
+  OPEN: 'Waiting for staff',
+  IN_PROGRESS: 'Being fixed',
+  DONE: 'Fixed',
+};
+
+export interface Repair {
+  id: number;
+  student: string;
+  residence: string;
+  block: string;
+  room: number;
+  category: RepairCategory;
+  description: string;
+  status: RepairStatus;
+  staffNote: string | null;
+  createdAt: string;
+}
+
 export interface CleaningTask {
   roomId: number;
   number: number;

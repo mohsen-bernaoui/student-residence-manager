@@ -121,3 +121,28 @@ test('staff build a residence and the capacity rules hold', async ({ browser }) 
   await expect(admin.getByRole('heading', { name: 'Cleaning' })).toBeVisible();
   await expectAccessible(admin);
 });
+
+test('a resident reports a problem and follows it until staff fix it', async ({ browser }) => {
+  const what = `The window does not close ${Date.now()}`;
+  const resident = await signIn(browser, 'lina@residence.local');
+  await resident.getByRole('link', { name: 'My reservation' }).click();
+  await resident.getByLabel('What is it about?').click();
+  await resident.getByRole('option', { name: 'Furniture' }).click();
+  await resident.getByLabel('What is wrong?').fill(what);
+  await resident.getByRole('button', { name: 'Send request' }).click();
+  const mine = resident.getByRole('listitem').filter({ hasText: what });
+  await expect(mine).toContainText('Waiting for staff');
+  await expectAccessible(resident);
+
+  const staff = await signIn(browser, 'admin@residence.local');
+  await staff.getByRole('link', { name: 'Repairs' }).click();
+  const task = staff.getByRole('listitem').filter({ hasText: what });
+  await task.getByLabel('Note to the resident (optional)').fill('Hinge tightened.');
+  await expectAccessible(staff);
+  await task.getByRole('button', { name: /^Mark done/ }).click();
+  await expect(task).toHaveCount(0);
+
+  await resident.reload();
+  await expect(mine).toContainText('Fixed');
+  await expect(mine).toContainText('Staff: Hinge tightened.');
+});

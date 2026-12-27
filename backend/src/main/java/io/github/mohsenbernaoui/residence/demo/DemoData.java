@@ -12,6 +12,9 @@ import io.github.mohsenbernaoui.residence.housing.RoomRepository;
 import io.github.mohsenbernaoui.residence.housing.RoomType;
 import io.github.mohsenbernaoui.residence.housing.University;
 import io.github.mohsenbernaoui.residence.housing.UniversityRepository;
+import io.github.mohsenbernaoui.residence.repair.RepairCategory;
+import io.github.mohsenbernaoui.residence.repair.RepairRepository;
+import io.github.mohsenbernaoui.residence.repair.RepairRequest;
 import io.github.mohsenbernaoui.residence.reservation.AcademicYear;
 import io.github.mohsenbernaoui.residence.reservation.Reservation;
 import io.github.mohsenbernaoui.residence.reservation.ReservationRepository;
@@ -39,10 +42,11 @@ class DemoData implements ApplicationRunner {
     private final BlockRepository blocks;
     private final RoomRepository rooms;
     private final ReservationRepository reservations;
+    private final RepairRepository repairs;
 
     DemoData(AccountRepository accounts, PasswordEncoder passwords, UniversityRepository universities,
             ResidenceRepository residences, BlockRepository blocks, RoomRepository rooms,
-            ReservationRepository reservations) {
+            ReservationRepository reservations, RepairRepository repairs) {
         this.accounts = accounts;
         this.passwords = passwords;
         this.universities = universities;
@@ -50,6 +54,7 @@ class DemoData implements ApplicationRunner {
         this.blocks = blocks;
         this.rooms = rooms;
         this.reservations = reservations;
+        this.repairs = repairs;
     }
 
     @Override
@@ -81,6 +86,21 @@ class DemoData implements ApplicationRunner {
             }
             reservations.save(reservation);
         }
+
+        // One request in each state, from the three residents with a confirmed room.
+        RepairRequest heating = repair(students.get(1), made.get(roomOf[0]), RepairCategory.HEATING,
+                "The radiator stays cold, even turned all the way up.");
+        heating.start(Instant.now());
+        RepairRequest sink = repair(students.get(2), made.get(roomOf[1]), RepairCategory.PLUMBING,
+                "The sink drains very slowly.");
+        RepairRequest socket = repair(students.get(3), made.get(roomOf[2]), RepairCategory.ELECTRICITY,
+                "The socket by the desk is loose.");
+        socket.finish("Socket replaced on Tuesday.", Instant.now());
+        repairs.saveAll(List.of(heating, sink, socket));
+    }
+
+    private static RepairRequest repair(Account student, Room room, RepairCategory category, String description) {
+        return new RepairRequest(room, student, category, description, Instant.now());
     }
 
     private Account account(String email, String first, String last, Role role) {

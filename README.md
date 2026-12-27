@@ -2,16 +2,37 @@
 
 [![CI](https://github.com/mohsen-bernaoui/student-residence-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/mohsen-bernaoui/student-residence-manager/actions/workflows/ci.yml)
 
-Students see which beds are free, reserve one and follow the approval. Residence staff manage
-universities, residences, blocks, rooms, requests and cleaning. Spring Boot API, Angular front end,
-Oracle Database.
+Students see which beds are free, reserve one, follow the approval and report problems with their room.
+Residence staff manage universities, residences, blocks, rooms, requests, repairs and cleaning. Spring
+Boot API, Angular front end, Oracle Database.
 
 ![The residences and their free beds](docs/screenshots/home.png)
+
+### The student's side
 
 | | |
 | --- | --- |
 | ![Rooms with their free beds](docs/screenshots/residence.png) | ![Reserving a room](docs/screenshots/reserve.png) |
-| ![Requests waiting for staff](docs/screenshots/approvals.png) | ![Rooms due for cleaning](docs/screenshots/cleaning.png) |
+| ![A confirmed room, the report form and an earlier request](docs/screenshots/my-reservation.png) | ![Creating an account, with a picture to copy](docs/screenshots/register.png) |
+
+### The staff's side
+
+| | |
+| --- | --- |
+| ![Reservation requests waiting for a decision](docs/screenshots/approvals.png) | ![Rooms due for cleaning](docs/screenshots/cleaning.png) |
+| ![Repair requests from residents](docs/screenshots/repairs.png) | |
+
+| | Visitor | Student | Staff |
+| --- | :---: | :---: | :---: |
+| Browse residences and see free beds | Yes | Yes | Yes |
+| Create an account | Yes | | |
+| Reserve a bed, follow it, cancel it | | Yes | Cancel only |
+| Report a problem with their room and follow it | | With a confirmed room | |
+| Confirm or reject reservations | | | Yes |
+| Manage universities, residences, blocks and rooms | | | Yes |
+| Work through repairs and cleaning | | | Yes |
+
+The API enforces each row; the screens only hide what you cannot use.
 
 ## Run it
 
@@ -21,10 +42,11 @@ docker compose up --build --wait
 
 Open <http://localhost:4500>. The first build takes a few minutes.
 
-| Sign in as | Password |
-| --- | --- |
-| `student@residence.local` | `Demo-pass-2026` |
-| `admin@residence.local` | `Demo-pass-2026` |
+| Sign in as | Password | To see |
+| --- | --- | --- |
+| `student@residence.local` | `Demo-pass-2026` | A student without a room yet |
+| `lina@residence.local` | `Demo-pass-2026` | A resident with a repair under way |
+| `admin@residence.local` | `Demo-pass-2026` | Staff |
 
 These accounts and the made-up residences exist only while the `demo` profile is on, which is the
 default in `docker-compose.yml` for trying it out. To start empty, set `SPRING_PROFILES_ACTIVE=` and
@@ -41,6 +63,9 @@ or more) to keep people signed in across restarts. `docker compose down -v` remo
 - A room cannot be shrunk or deleted under students who hold a bed in it.
 - A request starts as pending; staff confirm or reject it; the student may cancel.
 - Rooms are due for cleaning three days after the last one.
+- A repair request is filed for the room in the student's own confirmed reservation, never one named by
+  the browser. It moves from waiting to being fixed to fixed, and staff can leave a note. A student can
+  have five unfinished requests at once.
 
 ## Security
 

@@ -1,15 +1,16 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { Reservation, RESERVATION_STATUS } from '../core/models';
 import { submitter } from '../core/submit';
 import { LoadError } from '../ui/load-error';
+import { RepairsPanel } from '../ui/repairs-panel';
 
 @Component({
   selector: 'app-mine',
-  imports: [DatePipe, RouterLink, MatButton, LoadError],
+  imports: [DatePipe, RouterLink, MatButton, LoadError, RepairsPanel],
   template: `
     <h1 tabindex="-1">My reservation</h1>
     @if (mine.error(); as error) {
@@ -46,6 +47,9 @@ import { LoadError } from '../ui/load-error';
         }
       }
     </ul>
+    @if (resident()) {
+      <app-repairs-panel />
+    }
   `,
   styles: `
     .rows {
@@ -60,6 +64,9 @@ export class Mine {
   protected readonly status = RESERVATION_STATUS;
   protected readonly mine = httpResource<Reservation[]>(() => '/api/reservations/mine');
   protected readonly send = submitter();
+  protected readonly resident = computed(
+    () => this.mine.hasValue() && this.mine.value().some((item) => item.status === 'CONFIRMED'),
+  );
 
   protected async cancel(item: Reservation): Promise<void> {
     if (!confirm(`Cancel your reservation for room ${item.room}?`)) {
