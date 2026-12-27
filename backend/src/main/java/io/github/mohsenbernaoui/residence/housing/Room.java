@@ -21,6 +21,8 @@ public class Room {
     private Long id;
     @ManyToOne(optional = false)
     private Block block;
+    // NUMBER is reserved in Oracle, so the column has a longer name.
+    @Column(name = "room_number")
     private int number;
     @Enumerated(EnumType.STRING)
     @Column(columnDefinition = "varchar(10)")

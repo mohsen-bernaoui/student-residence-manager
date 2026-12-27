@@ -4,7 +4,7 @@
 
 Students see which beds are free, reserve one and follow the approval. Residence staff manage
 universities, residences, blocks, rooms, requests and cleaning. Spring Boot API, Angular front end,
-MySQL.
+Oracle Database.
 
 ![The residences and their free beds](docs/screenshots/home.png)
 
@@ -52,16 +52,24 @@ or more) to keep people signed in across restarts. `docker compose down -v` remo
 - Sign-up asks you to copy characters from a picture that the server draws. No third-party service
   sees visitors.
 
+## Oracle notes
+
+- The demo runs [Oracle Database Free](https://www.oracle.com/database/free/) from the `gvenzl/oracle-free`
+  image. The first start takes a minute or two while the database opens.
+- A reservation locks the student and the room with `SELECT ... FOR UPDATE` before counting beds, under
+  read-committed isolation. The concurrency tests run against the same engine.
+- `NUMBER` is a reserved word, so a room's number is stored in `room_number`.
+
 ## Built with
 
-Java 17, Spring Boot 4.2 (Web MVC, Security, Data JPA, Validation), Flyway, MySQL 8.4, Angular 22 with
+Java 17, Spring Boot 4.2 (Web MVC, Security, Data JPA, Validation), Flyway, Oracle Database 23ai Free, Angular 22 with
 Angular Material, Docker Compose, GitHub Actions.
 
 ## Tests
 
 | What | Command |
 | --- | --- |
-| API against a real MySQL, including concurrent reservations (needs Docker) | `cd backend && ./mvnw verify` |
+| API against a real Oracle database, including concurrent reservations (needs Docker) | `cd backend && ./mvnw verify` |
 | Angular | `cd frontend && npm ci && npx ng test --watch=false` |
 | Browser tests on the running stack, with accessibility scans | `cd e2e && npm ci && npx playwright install chromium && npx playwright test` |
 

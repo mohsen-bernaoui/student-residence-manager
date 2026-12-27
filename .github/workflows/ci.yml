@@ -64,3 +64,23 @@ jobs:
         working-directory: e2e
       - if: failure()
         run: docker compose logs --no-color
+
+  publish:
+    name: Publish images
+    runs-on: ubuntu-latest
+    needs: [api, web, e2e]
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      # A buildx builder pushes its own layers; the runner's local images can make the registry refuse a push.
+      - run: docker buildx create --use
+      - run: |
+          prefix=ghcr.io/${GITHUB_REPOSITORY,,}
+          image=$prefix-api
+          docker buildx build --push --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA backend
+          image=$prefix-web
+          docker buildx build --push --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA frontend

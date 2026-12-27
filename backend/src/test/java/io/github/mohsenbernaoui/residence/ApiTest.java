@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import io.github.mohsenbernaoui.residence.auth.Account;
 import io.github.mohsenbernaoui.residence.auth.AccountRepository;
 import io.github.mohsenbernaoui.residence.auth.Role;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,18 +17,20 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.testcontainers.mysql.MySQLContainer;
+import org.testcontainers.oracle.OracleContainer;
 
-/** The real application against a real MySQL; only the token is stood in for. */
+/** The real application against a real Oracle database; only the token is stood in for. */
 @SpringBootTest
 @AutoConfigureMockMvc
 public abstract class ApiTest {
 
     @ServiceConnection
-    static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4");
+    static final OracleContainer ORACLE = new OracleContainer("gvenzl/oracle-free:23-slim-faststart")
+            // Oracle opens its database on first start, which is slow on a busy machine.
+            .withStartupTimeout(Duration.ofMinutes(5));
 
     static {
-        MYSQL.start();
+        ORACLE.start();
     }
 
     private static final AtomicInteger NEXT = new AtomicInteger();

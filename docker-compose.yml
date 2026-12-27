@@ -2,25 +2,23 @@ name: residence
 
 # Local demo: these passwords are for your own machine only.
 services:
-  mysql:
-    image: mysql:8.4
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
-      MYSQL_DATABASE: residence
-      MYSQL_USER: residence
-      MYSQL_PASSWORD: ${DB_PASSWORD:-residence}
+      ORACLE_PASSWORD: ${DB_ROOT_PASSWORD:-Local-root-2026}
+      APP_USER: residence
+      APP_USER_PASSWORD: ${DB_PASSWORD:-residence}
     volumes:
-      - mysql-data:/var/lib/mysql
+      - oracle-data:/opt/oracle/oradata
     healthcheck:
-      # Over TCP: the temporary server used during first setup only listens on a socket.
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
-      interval: 3s
+      test: ["CMD", "healthcheck.sh"]
+      interval: 5s
       retries: 60
 
   api:
     build: ./backend
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/residence
+      DB_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
       DB_PASSWORD: ${DB_PASSWORD:-residence}
       JWT_SECRET: ${JWT_SECRET:-}
       # "demo" adds made-up residences, students and accounts. Set SPRING_PROFILES_ACTIVE= to start empty.
@@ -28,7 +26,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
-      mysql:
+      oracle:
         condition: service_healthy
 
   web:
@@ -44,4 +42,4 @@ services:
         condition: service_healthy
 
 volumes:
-  mysql-data:
+  oracle-data:
